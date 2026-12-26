@@ -15,7 +15,7 @@ type Row = {
   id: string; name: string; sort: number; summary: string; description: string; options: string[]; is_published: boolean;
   availability: string; price: number | null; price_unit: string | null; image_url: string | null;
   src: string; alt: string; kind: string; category_id: string | null; width: number; height: number;
-  full_name: string; category: string; status: string; reference: string; event_date: string; location: string;
+  full_name: string; category: string; status: string; reference: string; event_date: string; event_time: string | null; location: string;
   budget_range: string; requirements: string; message: string | null; phone: string; email: string | null;
 };
 
@@ -93,12 +93,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {list.map((e) => (
           <article key={e.id} className="glass rounded-2xl p-5">
             <h3 className="text-lg">{e.full_name} · {e.category} <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-xs uppercase">{e.status}</span></h3>
-            <p className="text-sm text-white/70">Ref {e.reference} · event {e.event_date} · {e.location} · {e.budget_range}</p>
+            <p className="text-sm text-white/70">Ref {e.reference} · event {e.event_date} at {e.event_time?.slice(0, 5) ?? "time pending"} · {e.location} · {e.budget_range}</p>
             <p className="mt-2 whitespace-pre-wrap">{e.requirements}</p>
             {e.message && <p className="mt-1 whitespace-pre-wrap text-white/70">{e.message}</p>}
             <p className="mt-2 flex flex-wrap gap-4 text-sm text-neon">
               <a href={`tel:${e.phone}`}>Call {e.phone}</a>
-              <a href={waLink(e.phone, `Hello ${e.full_name}, this is SR Events about your ${e.category} enquiry (${e.reference}).`)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a href={waLink(e.phone, `Hello ${e.full_name}, this is SR Events about your ${e.category} enquiry (${e.reference}) for ${e.event_date} at ${e.event_time?.slice(0, 5) ?? "your preferred time"}.`)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
               {e.email && <a href={`mailto:${e.email}?subject=${encodeURIComponent(`SR Events enquiry ${e.reference}`)}`}>Email {e.email}</a>}
             </p>
             <form action={setStatus} className="mt-3 flex gap-2">

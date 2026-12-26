@@ -14,7 +14,7 @@ Without Supabase keys the public pages still work; the enquiry form asks visitor
 
 ## 2. Set up Supabase (database, login, photo storage)
 1. Create a project at supabase.com.
-2. SQL Editor: run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql` (each once).
+2. SQL Editor: run `supabase/migrations/0001_init.sql`, then `supabase/migrations/0002_event_time.sql`, then `supabase/seed.sql` (each once). Existing installations need only the new `0002_event_time.sql` migration.
 3. Authentication → Sign In / Providers: turn **off** "Allow new users to sign up".
 4. Authentication → Users → Add user (your email and a strong password, auto-confirmed).
 5. Make that user the administrator, in the SQL Editor:
@@ -36,7 +36,7 @@ Without Supabase keys the public pages still work; the enquiry form asks visitor
 | ENQUIRY_NOTIFY_EMAIL | optional; defaults to `pratheek2552@gmail.com` for new enquiry notifications |
 | ERROR_WEBHOOK_URL | optional Slack or Discord webhook for server errors |
 
-Email notifications require both `RESEND_API_KEY` and `EMAIL_FROM`. Website call and WhatsApp links use the primary number in the admin settings. Automatic WhatsApp notifications require a WhatsApp Business messaging provider and its credentials; the website does not send those automatically.
+Email notifications require both `RESEND_API_KEY` and `EMAIL_FROM`. New enquiries include the selected date and time in the admin email and the prefilled WhatsApp message. Visitors must press Send in WhatsApp; automatic WhatsApp delivery requires a configured WhatsApp Business messaging provider.
 
 ## 3. Admin (`/admin`)
 - **Enquiries**: new ones appear live; call, WhatsApp or email the customer; set pending, contacted, accepted or rejected.

@@ -15,7 +15,7 @@ export default function Hero({ headline, description, image }: { headline: strin
   // Load three.js only where it pays off: wide screen, WebGL, motion allowed, no data saver.
   useEffect(() => {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    const ok = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches
+    const ok = matchMedia("(prefers-reduced-motion: no-preference)").matches
       && !nav.connection?.saveData && !!document.createElement("canvas").getContext("webgl2");
     const t = setTimeout(() => setUse3d(ok), 200);
     return () => clearTimeout(t);
@@ -27,9 +27,10 @@ export default function Hero({ headline, description, image }: { headline: strin
 
   return (
     <section ref={ref} className="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden">
-      <div aria-hidden="true" className={`hero-backdrop absolute inset-0 -z-20 bg-cover bg-center bg-no-repeat transition duration-1000 ${use3d ? "scale-105 opacity-35 blur-md" : "opacity-55 lg:opacity-60"}`}
+      <div aria-hidden="true" className={`hero-backdrop absolute inset-0 -z-30 bg-cover bg-center bg-no-repeat transition-opacity duration-1000 ${use3d ? "opacity-0" : "opacity-55 lg:opacity-60"}`}
         style={{ backgroundImage: `url("${image}")` }} />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/70 to-black/10" />
+      {use3d && <div aria-hidden="true" className="absolute inset-0 -z-20"><Scene animate={inView && !reduced} /></div>}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/65 to-black/20" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-black to-transparent" />
 
       <div className="wrap grid items-center gap-6 py-12 lg:grid-cols-2">
@@ -45,11 +46,7 @@ export default function Hero({ headline, description, image }: { headline: strin
             <Link href="/gallery" className="btn btn-line">View Our Gallery</Link>
           </div>
         </motion.div>
-        <div className="hidden h-[34rem] lg:block">
-          {use3d && <Scene animate={inView && !reduced} />}
-        </div>
       </div>
-      <p className="absolute bottom-3 left-4 text-[11px] text-white/60">Background: concept visual, not a completed project</p>
     </section>
   );
 }

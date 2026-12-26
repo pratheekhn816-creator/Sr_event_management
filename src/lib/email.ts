@@ -20,7 +20,7 @@ const card = (title: string, body: string) =>
 export async function sendEnquiryEmails(e: Record<string, string>, reference: string) {
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return;
   const rows = [["Reference", reference], ["Name", e.full_name], ["Phone", e.phone], ["Email", e.email || "-"],
-    ["Event", e.category], ["Date", e.event_date], ["Location", e.location], ["Budget", e.budget_range],
+    ["Event", e.category], ["Date", e.event_date], ["Preferred time", e.event_time], ["Location", e.location], ["Budget", e.budget_range],
     ["Requirements", e.requirements], ["Message", e.message || "-"]]
     .map(([k, v]) => `<p><b style="color:#00A3FE">${k}:</b> ${esc(v)}</p>`).join("");
   const jobs: Promise<void>[] = [];

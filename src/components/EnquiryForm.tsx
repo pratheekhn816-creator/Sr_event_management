@@ -1,13 +1,14 @@
 "use client";
 import { useRef, useState } from "react";
 import { budgetRanges } from "@/lib/content";
-import { enquirySchema, todayIST } from "@/lib/enquiry";
+import { currentTimeIST, enquirySchema, todayIST } from "@/lib/enquiry";
 import { waLink } from "@/lib/whatsapp";
 
 type Errors = Record<string, string>;
 
 export default function EnquiryForm({ services, initial, whatsapp }: { services: { slug: string; name: string }[]; initial: string; whatsapp: string }) {
   const [slug, setSlug] = useState(initial);
+  const [eventDate, setEventDate] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<{ busy?: boolean; error?: string; reference?: string; wa?: string }>({});
   const started = useRef(0);
@@ -20,8 +21,10 @@ export default function EnquiryForm({ services, initial, whatsapp }: { services:
   };
   const message = (d: Record<string, unknown>, ref?: string) =>
     [`Hello SR Events, I would like to enquire about ${d.category || "an event"}.`, ref && `Reference: ${ref}`,
-      d.full_name && `Name: ${d.full_name}`, d.event_date && `Date: ${d.event_date}`, d.location && `Location: ${d.location}`,
-      d.budget_range && `Budget: ${d.budget_range}`, d.requirements && `Requirements: ${d.requirements}`].filter(Boolean).join("\n");
+      d.full_name && `Name: ${d.full_name}`, d.phone && `Phone: ${d.phone}`, d.email && `Email: ${d.email}`,
+      d.event_date && `Date: ${d.event_date}`, d.event_time && `Preferred time: ${d.event_time}`,
+      d.location && `Location: ${d.location}`, d.budget_range && `Budget: ${d.budget_range}`,
+      d.requirements && `Requirements: ${d.requirements}`, d.message && `Message: ${d.message}`].filter(Boolean).join("\n");
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -52,7 +55,7 @@ export default function EnquiryForm({ services, initial, whatsapp }: { services:
         <h2 className="gold-text text-3xl">Enquiry received</h2>
         <p className="mt-3">Your reference is <b>{status.reference}</b>.</p>
         <p className="mt-2 text-white/75">This is not a confirmed booking. Our team will contact you to discuss availability and details.</p>
-        <a className="btn btn-gold mt-6" href={status.wa} target="_blank" rel="noopener noreferrer">Also send on WhatsApp</a>
+        <a className="btn btn-gold mt-6" href={status.wa} target="_blank" rel="noopener noreferrer">Send request to WhatsApp</a>
       </div>
     );
 
@@ -76,7 +79,8 @@ export default function EnquiryForm({ services, initial, whatsapp }: { services:
         </select>
       ))}
       {errors.category && <p className="text-sm text-rose sm:col-span-2">{errors.category}</p>}
-      {field("event_date", "Event date", (p) => <input {...p} type="date" min={todayIST()} />)}
+      {field("event_date", "Event date", (p) => <input {...p} type="date" min={todayIST()} value={eventDate} onChange={(e) => setEventDate(e.target.value)} />)}
+      {field("event_time", "Preferred event time", (p) => <input {...p} type="time" step={900} min={eventDate === todayIST() ? currentTimeIST() : undefined} />)}
       {field("budget_range", "Budget range", (p) => (
         <select {...p} defaultValue=""><option value="">Choose…</option>{budgetRanges.map((b) => <option key={b}>{b}</option>)}</select>
       ))}
@@ -88,7 +92,7 @@ export default function EnquiryForm({ services, initial, whatsapp }: { services:
         {status.error && <p className="mb-3 text-rose">{status.error}</p>}
         <div className="flex flex-wrap gap-3">
           <button className="btn btn-gold" disabled={status.busy}>{status.busy ? "Sending…" : "Send enquiry"}</button>
-          {status.wa && <a className="btn btn-line" href={status.wa} target="_blank" rel="noopener noreferrer">Send on WhatsApp instead</a>}
+          {status.wa && <a className="btn btn-line" href={status.wa} target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a>}
         </div>
         <p className="mt-3 text-xs text-white/55">We use these details only to respond to your enquiry. An enquiry is not a confirmed booking.</p>
       </div>
